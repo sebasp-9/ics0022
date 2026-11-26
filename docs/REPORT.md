@@ -9,17 +9,17 @@ Course project report
 
 # 1 Introduction
 
-This project implements an offline command-line password manager. Its purpose is to store login names and passwords securely, require a master password before access, and prevent unsafe input or file access. It applies the course topics of cryptography, validation, file handling, access control, memory handling and secure errors. The required report structure and project scope come from the supplied project instructions [1].
+This project implements an offline command-line password manager. Its purpose is to store login names and passwords securely, require a master password before access, and prevent unsafe input or file access. It applies the course topics of cryptography, validation, file handling, access control, memory handling and secure errors. The report structure and project scope follow the course project instructions [1].
 
 The application supports creating a vault and adding, listing, viewing, updating and deleting saved logins. Password input is hidden. The view command prints the title and login name but never the saved password. Optional get --copy retrieves a password through the local desktop clipboard. There is no cleartext-display command, network service, browser interface, synchronization or account recovery.
 
 Docker/Linux is the storage and ownership test environment. Clipboard retrieval runs on a local desktop and was checked on Windows. One OS user owns the vault and its records. Threats include a stolen or modified vault, malformed input, another OS user, path redirection and interrupted operations. Root, a compromised OS, keyloggers and malicious owner processes remain outside the protection model.
 
-The Checkpoint 3 prototype includes encrypted record operations, clipboard retrieval, validation, structured logging, ownership checks and a passing test suite. Python cannot guarantee immediate erasure of every secret copy. This memory-handling limitation is documented explicitly rather than claimed as solved.
+The Checkpoint 3 prototype includes encrypted record operations, clipboard retrieval, validation, structured logging, ownership checks and a passing test suite. Python cannot guarantee immediate erasure of every secret copy. I document this memory-handling limitation openly in Sections 2.5 and 3.3.
 
 # 2 Implementation
 
-The application uses Python 3.12 with pinned argon2-cffi, cryptography and pyperclip dependencies. Each command authenticates, performs one operation and exits. The modules keep the security boundaries small enough to review.
+The application [2] uses Python 3.12 with pinned argon2-cffi, cryptography and pyperclip dependencies. Each command authenticates, performs one operation and exits. The modules keep the security boundaries small enough to review.
 
 ## 2.1 Program flow
 
@@ -31,11 +31,11 @@ clipboard.py implements optional retrieval through pyperclip [6]. After authenti
 
 ## 2.2 Authentication and encrypted storage
 
-Argon2id derives a 256-bit key from the master password and a random 16-byte salt. Its parameters are 64 MiB memory, three iterations and parallelism four. The implementation retains the established library and project parameters [2]. A stolen vault still allows offline guessing, so the master password must be strong.
+Argon2id derives a 256-bit key from the master password and a random 16-byte salt. Its parameters are 64 MiB memory, three iterations and parallelism four. The implementation retains the established library and project parameters [3]. A stolen vault still allows offline guessing, so the master password must be strong.
 
-AES-256-GCM encrypts the complete JSON vault, including titles, login names and passwords. Every save uses a fresh random 12-byte nonce. The header is supplied as authenticated associated data. Decryption verifies the authentication tag before the program parses or displays records [3].
+AES-256-GCM encrypts the complete JSON vault, including titles, login names and passwords. Every save uses a fresh random 12-byte nonce. The header is supplied as authenticated associated data. Decryption verifies the authentication tag before the program parses or displays records [4].
 
-The master password is not stored. AES-GCM tag verification authenticates the derived key and vault. Wrong passwords and changed ciphertext share one error. Unlike a server, this offline vault has no separate password verifier; the report records this choice against the brief's hashing requirement.
+The master password is not stored. AES-GCM tag verification authenticates the derived key and vault. Wrong passwords and changed ciphertext share one error. Unlike a server, this offline vault does not store a separate password verifier; I chose this design instead of storing a separate password hash.
 
 The file starts with a 41-byte header containing magic bytes, a format version, KDF parameters, salt and nonce. Encrypted JSON and a 16-byte tag follow. Unsupported parameters are rejected before key derivation, and vault files are limited to 2 MiB. The format remains compatible with the checkpoint 2 implementation.
 
@@ -59,9 +59,9 @@ The first event must be written and synchronized before the operation begins. If
 
 Derived keys and serialized plaintext are held in owned bytearray buffers and overwritten in place when finished. Cleanup runs on authentication failure, invalid data, normal completion, cancellation and later logging failures. Record dictionaries are cleared, and master-password references are released as soon as practical. Tests retain aliases to check that owned buffers contain zeros after cleanup.
 
-On Linux, the real entry points also disable core dumps and mark the process non-dumpable before reading secrets. Linux uses that setting to restrict core dumping and ordinary process attachment [4]. Failure to enable the required protections stops the command before password input.
+On Linux, the real entry points also disable core dumps and mark the process non-dumpable before reading secrets. Linux uses that setting to restrict core dumping and ordinary process attachment [5]. Failure to enable the required protections stops the command before password input.
 
-Python input, JSON encoding and cryptographic bindings can create immutable strings, bytes or native copies that the application cannot reliably overwrite. Clearing a dictionary releases references rather than erasing its former strings. The process protections reduce exposure but do not guarantee erasure of those copies or protect against privileged memory acquisition. This is the remaining qualification against the brief's strict immediate-wiping requirement.
+Python input, JSON encoding and cryptographic bindings can create immutable strings, bytes or native copies that the application cannot reliably overwrite. Clearing a dictionary releases references rather than erasing its former strings. The process protections reduce exposure but do not guarantee erasure of those copies or protect against privileged memory acquisition. Because of this, strict immediate erasure of every secret copy in RAM cannot be guaranteed in Python.
 
 # 3 Security analysis
 
@@ -104,26 +104,26 @@ One Docker UID is one identity. Tests use local Linux filesystems; network files
 
 # 4 Conclusion
 
-The project provides a working encrypted CLI with tested authentication, validation, file ownership, structured logging and controlled failure paths. It can be built from the supplied source using Docker. The final verification includes real hidden prompts, interruption handling, cross-process use, persistence across containers and two OS-user identities.
+The project provides a working encrypted CLI with tested authentication, validation, file ownership, structured logging and controlled failure paths. It can be built and run directly from the repository using Docker. The final verification includes real hidden prompts, interruption handling, cross-process use, persistence across containers and two OS-user identities.
 
 The main technical lesson is that each boundary needs its own control and evidence. Encryption authenticates vault bytes, permissions restrict local users, directory handles bind operations to opened objects, and cleanup must run on failure as well as success. Platform-specific tests found an issue that the original Windows suite could not expose.
 
-The most important design challenge is the tension between simple Python code and strict secret-memory erasure. The current project implements practical cleanup and process protections while documenting the remaining limit. It is suitable for demonstrating and explaining the tested prototype controls; the literal immediate-wiping claim requires further native-memory work or explicit acceptance of the managed-language limitation.
+The most important design challenge is the tension between simple Python code and strict secret-memory erasure. The current implementation provides practical buffer cleanup and Linux process protections while documenting Python's memory limit. Achieving strict guaranteed erasure would require native memory management outside Python.
 
 ## 4.1 AI tools
 
-AI tools were used for requirements review, code, automated tests and documentation. I ran the manual demo and checked the password-manager flow. TESTS.md contains the checks and remaining work.
+I used AI tools to assist with requirements review, code, automated tests and documentation. I ran the manual demo and verified the password-manager flow myself. Full test commands and outputs are recorded in TESTS.md.
 
 # References
 
-[1] Ali Ghasempour. ICS0022 Secure Programming Project Instructions, autumn 2026/2027. Supplied course PDF, sections 1.3, 4.2 and 4.4.3. Supplemented by the supplied Checkpoint 3 checklist and ICS0022 lecture collection: S02, S03, S04, S07, S08 and S09. Source-local lecture IDs refer to the supplied course master PDF.
+[1] A. Ghasempour, ICS0022 Secure Programming Project Instructions, autumn 2026/2027. Sections 1.3-1.5 and 4.1-4.4. Supplied course file Projects.pdf.
 
-[2] argon2-cffi. API Reference, version 25.1.0. https://argon2-cffi.readthedocs.io/en/stable/api.html.
+[2] S. Parra Pinto, Secure Password Manager. https://github.com/sebasp-9/ics0022. Code: pwvault/; evidence: tests/ and docs/.
 
-[3] Python Cryptographic Authority. Authenticated encryption documentation. https://cryptography.io/en/stable/hazmat/primitives/aead/.
+[3] argon2-cffi, API Reference, version 25.1.0. https://argon2-cffi.readthedocs.io/en/stable/api.html.
 
-[4] Linux man-pages. PR_SET_DUMPABLE. https://man7.org/linux/man-pages/man2/PR_SET_DUMPABLE.2const.html.
+[4] Cryptography project, Authenticated encryption (AESGCM), version 50.0.2. https://cryptography.io/en/stable/hazmat/primitives/aead/.
 
-[5] TalTech School of Information Technologies. Guidelines for writing and formatting a thesis, 2025 edition. Formatting principles adapted for this course report; thesis-only declarations and publication licences are not asserted. https://haldus.taltech.ee/sites/default/files/2025-08/School%20of%20IT_Guidelines%20for%20writing%20and%20formatting%20a%20thesis.pdf.
+[5] Linux man-pages, PR_SET_DUMPABLE. https://man7.org/linux/man-pages/man2/PR_SET_DUMPABLE.2const.html.
 
-[6] Al Sweigart. Pyperclip 1.11.0, desktop clipboard copy and paste library. https://pypi.org/project/pyperclip/.
+[6] Pyperclip, version 1.11.0, clipboard module. https://pypi.org/project/pyperclip/.

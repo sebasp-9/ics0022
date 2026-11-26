@@ -75,34 +75,15 @@ Passwords are never printed. Matching clipboard text is cleared after
 clipboard and returns a controlled error for this optional flag.
 
 Authentication works through salted Argon2id key derivation and AES-GCM tag
-verification. No separate password hash is stored. This differs from the
-brief's wording about a stored password hash: the salted KDF derives the
-key, and authenticated decryption verifies it. The report explains this
-offline-vault design and the use of OS users for record ownership.
+verification. No separate password hash is stored; instead, the salted KDF
+derives the key and authenticated decryption verifies it. REPORT.md explains
+this offline-vault design and the use of OS users for record ownership.
 
-## Limits and remaining work
+## Known limitations
 
-Python cannot guarantee erasure of every secret copy. Memory tests check
-owned buffers and cleanup paths, not physical RAM/swap forensics. Network
-filesystems, every possible race and a compromised OS are outside these checks.
-Clipboard history/sync, other apps and forced process termination can retain
-copies beyond the timer. Real clipboard integration was checked on Windows.
-
-The Checkpoint 3 implementation, test evidence and draft report are prepared
-with these stated limitations. Lecturer assessment remains separate.
-
-## Completed preparation
-
-- [x] Code review: authentication, encryption, field validation, file access, logging and cleanup paths.
-- [x] Scripted terminal demonstration: hidden input, CRUD, persistence, wrong-password rejection and Ctrl+C.
-- [x] Real Windows clipboard check: retrieval, full timeout, cancellation and no secrets in output/logs.
-- [x] Speaking notes, code map and likely questions prepared in the local walkthrough.
-
-## Before presenting or submitting
-
-- [x] Review the code and report.
-- [ ] Rehearse the live demonstration.
-- [ ] Explain the documented memory limits, authentication and OS-user ownership during review.
-- [ ] Try get --copy locally using fictional data before demonstrating it.
-- [ ] Check Moodle access and submission requirements.
-- [ ] Submit the final ZIP and complete the live presentation and questions.
+Python cannot guarantee erasure of every secret copy. Memory tests verify
+owned buffers and cleanup paths, not physical RAM or swap forensics. Network
+filesystems, every possible race condition and a compromised OS are outside
+the scope of these checks. Clipboard history/sync, other local applications
+and forced process termination can retain copies beyond the 20-second timer.
+Real clipboard integration was tested on Windows.

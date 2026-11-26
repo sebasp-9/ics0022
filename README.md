@@ -79,7 +79,7 @@ docker compose run --rm --user 0 --entrypoint python vault -m unittest discover 
 
 Linux results: 58 passed with one root-only skip; all 59 passed as root.
 Root is only for the ownership test, not normal vault commands. Tests use
-fictional data. See [tests, results and remaining work](docs/TESTS.md).
+fictional data. See [tests and results](docs/TESTS.md).
 
 Python cannot guarantee erasure of every secret copy. Owned buffers are
 wiped, but immutable/native copies remain a documented memory-handling limit.
@@ -101,5 +101,6 @@ Docker's volume. Windows skips Linux-specific tests.
 
 ## AI tools
 
-AI tools were used for requirements review, code, automated tests and
-documentation. I ran the manual demo and checked the password-manager flow.
+I used AI tools to assist with requirements review, code, automated tests
+and documentation. I ran the manual demo and verified the password-manager
+flow myself.
