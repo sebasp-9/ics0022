@@ -18,7 +18,7 @@ docker compose run --rm vault init
 ```
 
 If the project is already downloaded, open its folder and start at build.
-Run init once; it refuses to overwrite an existing vault. Choose and confirm
+Run `init` once; it refuses to overwrite an existing vault. Choose and confirm
 a master password of 12-128 printable characters. Typing stays invisible.
 A forgotten master password cannot be recovered.
 
@@ -30,12 +30,12 @@ A forgotten master password cannot be recovered.
 | `docker compose run --rm vault list` | List saved titles |
 | `docker compose run --rm vault get "Email"` | Show the login name; password stays hidden |
 | `docker compose run --rm vault update "Email"` | Change the login name or password; Enter keeps a field |
-| `docker compose run --rm vault delete "Email"` | Delete after typing yes |
-| `docker compose run --rm vault --help` | Show options, including another vault path |
+| `docker compose run --rm vault delete "Email"` | Delete after typing `yes` |
+| `docker compose run --rm vault --help` | Show options, including `--vault PATH` |
 
 ## Retrieve a password
 
-On a local desktop, get --copy copies the password without printing it.
+On a local desktop, `get --copy` copies the password without printing it.
 It waits 20 seconds, then clears the clipboard if it still contains that
 password. Ctrl+C clears it sooner; newer copied text is left alone.
 
@@ -51,12 +51,12 @@ separate local vault:
 Paste only into a password field. Clipboard history, cloud sync and other
 apps can retain copies, so turn history/sync off for real credentials.
 Clearing is best effort if the process is killed or the clipboard fails.
-Docker has no desktop clipboard; --copy reports a controlled error there.
+Docker has no desktop clipboard; `--copy` reports a controlled error there.
 The local vault and Docker's vault are separate.
 
 ## Vault data
 
-The encrypted vault stays in Docker's vault-data volume between commands.
+The encrypted vault stays in Docker's `vault-data` volume between commands.
 Keep the same project folder name to reuse it. Deleting the volume deletes
 the vault. A second concurrent command is refused.
 
@@ -67,8 +67,7 @@ encrypts the entire vault and detects changes. Updates use a private
 temporary file before replacing the vault. Linux file checks enforce OS-user
 ownership and private permissions. Logs record operations, not saved fields.
 
-The main flow is cli.py -> users.py -> crypto.py/storage.py. Details are in
-[the design](docs/DESIGN.md) and [the report](docs/REPORT.md).
+The main flow is `cli.py` -> `users.py` -> `crypto.py`/`storage.py`.
 
 ## Tests and requirements
 
@@ -77,7 +76,7 @@ docker compose run --rm --entrypoint python vault -m unittest discover -s tests 
 docker compose run --rm --user 0 --entrypoint python vault -m unittest discover -s tests -v
 ```
 
-Linux results: 58 passed with one root-only skip; all 59 passed as root.
+Linux results: 59 passed with one root-only skip; all 60 passed as root.
 Root is only for the ownership test, not normal vault commands. Tests use
 fictional data. See [tests and results](docs/TESTS.md).
 
@@ -95,12 +94,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-On Linux/macOS, use python3 to create the environment and .venv/bin/python
-afterward. Native Python uses the home .pwvault directory, separate from
-Docker's volume. Windows skips Linux-specific tests.
+On Linux/macOS, use `python3` to create the environment and `.venv/bin/python`
+afterward. Native Python uses the home `.pwvault` directory, separate from
+Docker's volume. Windows skips Linux-specific tests (49 passed, 11 skipped).
 
-## AI tools
+## Documentation
 
-I used AI tools to assist with requirements review, code, automated tests
-and documentation. I ran the manual demo and verified the password-manager
-flow myself.
+- [Final report (PDF)](docs/REPORT.pdf) and [editable report text](docs/REPORT.md).
+- [Architecture and threat model](docs/DESIGN.md).
+- [Tests and results](docs/TESTS.md).

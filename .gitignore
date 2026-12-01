@@ -7,8 +7,7 @@ audit.jsonl
 *.key
 *.pem
 
-# Build output for the submitted document
-docs/*.pdf
+# Build artifacts (keep final docs/REPORT.pdf tracked)
 docs/*.docx
 docs/diagrams/
 

@@ -156,6 +156,9 @@ def execute(args, log):
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled.", file=sys.stderr)
         return 1, "cancelled"
+    except Exception:
+        print("Error: An unexpected error occurred.", file=sys.stderr)
+        return 3, "failure"
 
 
 def logged_command(args):
@@ -167,7 +170,7 @@ def logged_command(args):
             code, outcome = execute(args, log)
             audit.record(log, args.command, outcome)
             return code
-    except (VaultError, OSError, ValueError, RuntimeError, KeyError):
+    except Exception:
         print("Error: Cannot safely write the audit log. Check its directory and permissions.",
               file=sys.stderr)
         return 3
@@ -190,12 +193,15 @@ def main(argv=None):
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled.", file=sys.stderr)
         return 1
+    except Exception:
+        print("Error: An unexpected error occurred.", file=sys.stderr)
+        return 3
 
 
 def entrypoint():
     try:
         memory.harden_process()
-    except (VaultError, OSError, ValueError):
+    except Exception:
         print("Error: Cannot enable process memory protections.", file=sys.stderr)
         return 3
     return main()

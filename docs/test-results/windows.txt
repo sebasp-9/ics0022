@@ -50,6 +50,7 @@ test_invalid_title_rejected_without_prompt_or_write (test_security.VaultTests.te
 test_os_errors_hide_internal_details (test_security.VaultTests.test_os_errors_hide_internal_details) ... ok
 test_posix_private_permissions_on_read_and_save (test_security.VaultTests.test_posix_private_permissions_on_read_and_save) ... skipped 'Requires POSIX owner and mode semantics'
 test_redirected_password_input_is_refused (test_security.VaultTests.test_redirected_password_input_is_refused) ... ok
+test_unexpected_errors_hide_internal_details_and_log_failure (test_security.VaultTests.test_unexpected_errors_hide_internal_details_and_log_failure) ... ok
 test_parent_traversal_is_rejected (test_storage.PathTests.test_parent_traversal_is_rejected) ... ok
 test_fifo_is_rejected_without_opening_or_blocking (test_storage.PosixStorageTests.test_fifo_is_rejected_without_opening_or_blocking) ... skipped 'Requires Linux/POSIX file operations'
 test_file_and_ancestor_links_are_rejected (test_storage.PosixStorageTests.test_file_and_ancestor_links_are_rejected) ... skipped 'Requires Linux/POSIX file operations'
@@ -61,6 +62,6 @@ test_ctrl_c_restores_prompt_and_preserves_vault (test_terminal.TerminalTests.tes
 test_real_prompts_and_persistence_between_cli_processes (test_terminal.TerminalTests.test_real_prompts_and_persistence_between_cli_processes) ... skipped 'Requires a Linux/POSIX pseudo-terminal'
 
 ----------------------------------------------------------------------
-Ran 59 tests in 3.041s
+Ran 60 tests in 2.475s
 
 OK (skipped=11)

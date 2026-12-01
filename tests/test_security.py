@@ -245,6 +245,22 @@ class VaultTests(unittest.TestCase):
         self.assertNotIn("private internal path", errors)
         self.assertNotIn("Traceback", errors)
 
+    def test_unexpected_errors_hide_internal_details_and_log_failure(self):
+        for target in ("pwvault.cli.storage.read", "pwvault.cli.storage.check_parent"):
+            with self.subTest(target=target), \
+                    patch(target, side_effect=TypeError("SECRET internal detail")):
+                code, output, errors = self.command("list")
+            self.assertEqual(code, 3)
+            self.assertEqual(output, "")
+            self.assertIn("unexpected error", errors.lower())
+            self.assertNotIn("SECRET", errors)
+            self.assertNotIn("internal detail", errors)
+            self.assertNotIn("Traceback", errors)
+        log_text = (self.directory / "audit.jsonl").read_text()
+        self.assertIn('"outcome": "failure"', log_text)
+        self.assertNotIn("SECRET", log_text)
+        self.assertNotIn("internal detail", log_text)
+
     def test_redirected_password_input_is_refused(self):
         with patch("pwvault.cli.sys.stdin.isatty", return_value=False), \
                 patch("pwvault.cli.getpass.getpass") as prompt:
